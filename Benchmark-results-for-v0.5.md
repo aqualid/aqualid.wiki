@@ -1,5 +1,9 @@
 ## Benchmarks of three build systems: SCons, Waf and Aqualid
 
+SCons version - 2.3.4  
+Waf version - 1.8.4  
+Aqualid version - 0.5  
+
 ###Test system:  
   **CPU**: Intel(R) Celeron(R) CPU  J1900  @ 1.99GHz  
   **Hard drive**: SSD SanDisk SDSSDHP064G  
