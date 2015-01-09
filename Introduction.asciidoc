@@ -1,6 +1,6 @@
-= Aqualid build system user's guide
+= An introduction to Aqualid build system
 
-== Introduction:
+== Overview
 
 Aqualid is general purpose build system.
 The main difference from many other build systems (like SCons, Waf, CMake, Qmake, make etc.) is
@@ -347,6 +347,7 @@ Reading scripts finished (41 ms)
 ==================
 
 * lib :  Build static library                                                                                                                                                
+----
 
 .Similar for `api` sub-project:
 ----
@@ -366,29 +367,3 @@ Total time: 59 ms
 
 Splitting project into several sub-projects could help to reduce time of work-cycles (change-build-test) for large projects.
 It could be useful for developers who are working only on a small number of sub-projects.
-
-
-== Project and options
-
-stub
-
-=== Structure and build/clean targets
-
-stub
-
-== Tools
-
-stub
-
-=== Configuration
-
-stub
-
-=== Builders
-
-stub
-
-== Build
-
-stub
-
