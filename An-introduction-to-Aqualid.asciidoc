@@ -1,5 +1,3 @@
-= An introduction to Aqualid build system
-
 == Overview
 
 Aqualid is general purpose build system.
