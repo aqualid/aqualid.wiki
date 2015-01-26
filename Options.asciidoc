@@ -1,0 +1,187 @@
+== Overview
+Options are the most important feature of Aqualid.
+They provide great flexibility for tool's initialization and configuration.
+
+Each option must have a defined type.
+Usually option's type is explicitly defined inside a tool. 
+In some simple cases type of new options can deduced automatically.
+
+The following types are initially available:
+
+* String
+* Version
+* Path
+* Absolute Path
+* Int
+* Float
+* Bool
+* Enumeration
+* Range
+* List
+* Dict
+
+Tools can defines their own types if it's needed.  
+
+All values assigned to an option are automatically converted to option's type.
+If the conversion is not possible then an exception will be raised.   
+For example if an option type is defined as `Int` then it would not be allowed to set a string to it. 
+
+The key feature of the Options is that each option keeps list of conditional values. +
+A conditional value is a pair: CONDITION + VALUE +
+CONDITION is a condition function and arguments for this function. +
+VALUE is a modify function (like =, +=, -= etc.) and arguments for this function. +
+If CONDITION is true then VALUE is applied otherwise VALUE is ignored. +
+
+Options have easy to use builtin methods to generate conditional values.
+
+[source,python]
+.Below is simple example:
+----
+1:  options = Options()
+    
+2:  options.debug_symbols = BoolOptionType( description = 'Include debug symbols' )
+    
+3:  options.build_variant = EnumOptionType( values = ['debug', 'release'],
+                                            default = 'debug',
+                                            description = "Current build variant" )
+    
+4:  options.If().build_variant.eq('debug').debug_symbols = True
+
+5:  print( options.debug_symbols )
+    
+6:  options.build_variant = 'release'
+    
+7:  print( options.debug_symbols )
+    
+8:  options.build_variant = 'debug'
+    
+9:  print( options.debug_symbols )
+----
+
+.And the output will be:
+----
+5: True
+7: False
+9: True
+----
+
+At line 1 we create options container object, it holds all our options. +
+Then we create two options: boolean and enumeration
+
+At line 4 we use method `if()` to create a new CONDITION generator object. +
+Then we define a conditional value: `if build_variant == 'debug' then debug_symbols = True`  
+
+Default value of build_variant is 'debug' then we see (at line 5) that debug_symbols == True +
+At line 6 we set build_variant to 'release' and we see (at line 7) that debug_symbols == False +
+At line 8 we set build_variant back to 'debug' and we see (at line 9) that debug_symbols == True +
+
+
+=== Conditional values provide very good flexibility and portability of build scripts:
+[source,python]
+.For example we have a RTTI boolean option:
+----
+  options.rtti = BoolOptionType( description = 'Enable Run Time Type Information', default = True )
+----
+
+[source,python]
+.In GCC tool we have a mapping of this option to cxxflags:
+----
+    if_rtti = options.If().rtti
+    
+    if_rtti.isTrue().cxxflags   += '-frtti'
+    if_rtti.isFalse().cxxflags  += '-fno-rtti'
+----
+
+[source,python]
+.In Microsoft Visual C++ tool we have similar mapping too:
+----
+    if_rtti = options.If().rtti
+    
+    if_rtti.isTrue().cxxflags  += '/GR'
+    if_rtti.isFalse().cxxflags += '/GR-'
+----
+
+[source,python]
+.And in a build script we may simply use rtti option to enable/disable RTTI.
+----
+lib1 = cpp.LinkSharedLibrary( source_files1, rtti = False )
+lib2 = cpp.LinkSharedLibrary( source_files2, rtti = True )
+----
+
+This build script will work fine with any C++ compiler. We don't have to deal with specific compiler flags in build scripts. 
+
+== Option Types
+
+**OptionType( value_type, description, group, range_help, default, is_tool_key, is_hidden)**::
+Common type for all option types.
+[horizontal]
+value_type::: Type of option's value. May be any type: int, str, bool etc. or user's class. By default it's `str`.
+default::: Default option's value. If it's not specified used `value_type()`.
+description::: User friendly description of the option. It will be used when user lists options from CLI.
+group::: Name of option's group. It will be used to group different options in categories during listing.
+range_help::: User friendly description of the valid values for this option.
+is_tool_key::: Boolean flag. If sets to True then value of this option will be checked with the current value of a tool.   
+is_hidden::: Boolean flag. If sets to True then this option will not be listed from CLI.
+
+*StrOptionType(ignore_case, description, group, range_help, default, is_tool_key, is_hidden)*::
+Option type for a string value.
+[horizontal]
+ignore_case::: Boolean flag. If sets to True then strings in different cases are considered as equal. 
+
+*VersionOptionType(description, group, range_help, default, is_tool_key, is_hidden)*::
+Similar to the String type, but designed for a version string, like "1.4", "1.2.4b" etc.
+Values of this type are accurately compared for different versions. +
+ +
+ 
+*PathOptionType(description, group, range_help, default, is_tool_key, is_hidden)*::
+This option type should be used to store a file system path. This type can correctly handle case-insensitive filesystems. +
+ +
+
+*AbsPathOptionType(description, group, range_help, default, is_tool_key, is_hidden)*::
+Similar to the Path type, but designed to store an absolute file system path. +
+ +
+
+*BoolOptionType(style, true_values, false_values, description, group, range_help, default, is_tool_key, is_hidden)*::
+Option type for a boolean value.
+[horizontal]
+style::: A sequence of two elements. The first element will be used to show True value.
+The second element will be used to show False value. By default it's `('true', 'false')`
+true_values::: A sequence of elements which should be considered as True.
+By default it's `('yes', 'true', 'on', 'enabled', 'y', '1', 't')`
+false_values::: A sequence of elements which should be considered as False.
+By default it's `('no', 'false', 'off', 'disabled', 'n', '0', 'f' )`
+
+*EnumOptionType(values, value_type, strict, description, group, default, is_tool_key, is_hidden)*::
+Defines predefined values which can be stored.
+[horizontal]
+values::: A sequence of allowed values. Nested lists can be used to add aliases for a value.
+For example: `['default', 'static', ('shared', 'dynamic') ]` means three possible values:
+`'default', 'static' or 'shared'. And `'dynamic'` value will automatically mapped to the `'shared'`. 
+value_type::: Value type. By default it's case-insensitive string type.
+strict::: Boolean flag. If it's set to true (default) then only specified values could be assigned to the option.
+
+*RangeOptionType(min_value, max_value, value_type, coerce, description, group, default, is_tool_key, is_hidden)*::
+Allows to assign any value from the specified range.
+[horizontal]
+min_value::: A minimal allowed value.
+max_value::: A maximal allowed value.
+value_type::: Value type. By default it's integer type.
+coerce::: Boolean flag. If it's set to true then out of the range values are automatically adjusted to the nearest allowed value.     
+
+*ListOptionType( value_type, unique, separators, description, group, default, is_tool_key, is_hidden )*::
+Allows to store list of values of the specified type.
+[horizontal]
+value_type::: Value type. By default it's string type. Also other option's types could be used.
+unique::: Boolean flag. If it's set to true then only unique values will be stored in the list. By default it's false.
+separators::: A string of separator symbols which could be used to automatically convert a string to list of values.
+By default it's set to `', '`. To disable this feature set separators to None or an empty string. 
+
+*DictOptionType( key_type, value_type, separators, description, group, default, is_tool_key, is_hidden )*::
+Allows to store dictionary of values of the specified key and values types.
+[horizontal]
+key_type::: Type of keys of the dictionary. By default it's string type.
+value_type::: Value type. By default it's None, it means that dictionary can store values of different types.
+It's allowed to assign other option's types 
+separators::: A string of separator symbols which could be used to automatically convert a string to dictionary of values.
+By default it's set to `', '`. Key and value should be separated by symbol `=`. To disable this feature set separators to None or an empty string. 
+
