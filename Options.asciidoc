@@ -110,27 +110,39 @@ lib2 = cpp.LinkSharedLibrary( source_files2, rtti = True )
 
 This build script will work fine with any C++ compiler. We don't have to deal with specific compiler flags in build scripts. 
 
-== Option Types
+Option Types
+-------------
 
-*_OptionType_( value_type, description, group, range_help, default, is_tool_key, is_hidden)*::
-  Common type for all option types.
-  value_type::: Type of option's value. May be any type: int, str, bool etc. or user's class. By default it's `str`.
-  default::: Default option's value. If it's not specified used `value_type()`.
-  description::: User friendly description of the option. It will be used when user lists options from CLI.
-  group::: Name of option's group. It will be used to group different options in categories during listing.
-  range_help::: User friendly description of the valid values for this option.
-  is_tool_key::: Boolean flag. If sets to True then value of this option will be checked with the current value of a tool.   
-  is_hidden::: Boolean flag. If sets to True then this option will not be listed from CLI.
+Class `OptionType`
+~~~~~~~~~~~~~~~~~~
+Common type for all option types.
 
-*StrOptionType(ignore_case, description, group, range_help, default, is_tool_key, is_hidden)*::
-  Option type for a string value.
-  ignore_case::: Boolean flag. If sets to True then strings in different cases are considered as equal. 
+.*Create parameters:*
+`value_type`:: Type of option's value. May be any type: int, str, bool etc. or user's class. By default it's `str`.
+`default`:: Default option's value. If it's not specified used `value_type()`.
+`description`:: User friendly description of the option. It will be used when user lists options from CLI.
+`group`:: Name of option's group. It will be used to group different options in categories during listing.
+`range_help`:: User friendly description of the valid values for this option.
+`is_tool_key`:: Boolean flag. If sets to True then value of this option will be checked with the current value of a tool.   
+`is_hidden`:: Boolean flag. If sets to True then this option will not be listed from CLI.
 
-*VersionOptionType(description, group, range_help, default, is_tool_key, is_hidden)*::
+Class `StrOptionType`
+~~~~~~~~~~~~~~~~~~~~~
+Option type for a string value.
+
+.*Create parameters:*
+`description, group, range_help, default, is_tool_key, is_hidden`::
+`ignore_case`:: Boolean flag. If sets to True then strings in different cases are considered as equal. 
+
+Class `VersionOptionType`
+~~~~~~~~~~~~~~~~~~~~~~~~~
 Similar to the String type, but designed for a version string, like "1.4", "1.2.4b" etc.
-Values of this type are accurately compared for different versions. +
- +
+Values of this type are accurately compared for different versions.
+
+.*Create parameters:*
+`description, group, range_help, default, is_tool_key, is_hidden`::
  
+
 *PathOptionType(description, group, range_help, default, is_tool_key, is_hidden)*::
 This option type should be used to store a file system path. This type can correctly handle case-insensitive filesystems. +
  +
