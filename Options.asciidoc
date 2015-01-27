@@ -112,21 +112,19 @@ This build script will work fine with any C++ compiler. We don't have to deal wi
 
 == Option Types
 
-**OptionType( value_type, description, group, range_help, default, is_tool_key, is_hidden)**::
-Common type for all option types.
-[horizontal]
-value_type::: Type of option's value. May be any type: int, str, bool etc. or user's class. By default it's `str`.
-default::: Default option's value. If it's not specified used `value_type()`.
-description::: User friendly description of the option. It will be used when user lists options from CLI.
-group::: Name of option's group. It will be used to group different options in categories during listing.
-range_help::: User friendly description of the valid values for this option.
-is_tool_key::: Boolean flag. If sets to True then value of this option will be checked with the current value of a tool.   
-is_hidden::: Boolean flag. If sets to True then this option will not be listed from CLI.
+*OptionType( value_type, description, group, range_help, default, is_tool_key, is_hidden)*::
+  Common type for all option types.
+  value_type::: Type of option's value. May be any type: int, str, bool etc. or user's class. By default it's `str`.
+  default::: Default option's value. If it's not specified used `value_type()`.
+  description::: User friendly description of the option. It will be used when user lists options from CLI.
+  group::: Name of option's group. It will be used to group different options in categories during listing.
+  range_help::: User friendly description of the valid values for this option.
+  is_tool_key::: Boolean flag. If sets to True then value of this option will be checked with the current value of a tool.   
+  is_hidden::: Boolean flag. If sets to True then this option will not be listed from CLI.
 
 *StrOptionType(ignore_case, description, group, range_help, default, is_tool_key, is_hidden)*::
-Option type for a string value.
-[horizontal]
-ignore_case::: Boolean flag. If sets to True then strings in different cases are considered as equal. 
+  Option type for a string value.
+  ignore_case::: Boolean flag. If sets to True then strings in different cases are considered as equal. 
 
 *VersionOptionType(description, group, range_help, default, is_tool_key, is_hidden)*::
 Similar to the String type, but designed for a version string, like "1.4", "1.2.4b" etc.
@@ -143,7 +141,6 @@ Similar to the Path type, but designed to store an absolute file system path. +
 
 *BoolOptionType(style, true_values, false_values, description, group, range_help, default, is_tool_key, is_hidden)*::
 Option type for a boolean value.
-[horizontal]
 style::: A sequence of two elements. The first element will be used to show True value.
 The second element will be used to show False value. By default it's `('true', 'false')`
 true_values::: A sequence of elements which should be considered as True.
@@ -153,7 +150,6 @@ By default it's `('no', 'false', 'off', 'disabled', 'n', '0', 'f' )`
 
 *EnumOptionType(values, value_type, strict, description, group, default, is_tool_key, is_hidden)*::
 Defines predefined values which can be stored.
-[horizontal]
 values::: A sequence of allowed values. Nested lists can be used to add aliases for a value.
 For example: `['default', 'static', ('shared', 'dynamic') ]` means three possible values:
 `'default', 'static' or 'shared'. And `'dynamic'` value will automatically mapped to the `'shared'`. 
@@ -162,7 +158,6 @@ strict::: Boolean flag. If it's set to true (default) then only specified values
 
 *RangeOptionType(min_value, max_value, value_type, coerce, description, group, default, is_tool_key, is_hidden)*::
 Allows to assign any value from the specified range.
-[horizontal]
 min_value::: A minimal allowed value.
 max_value::: A maximal allowed value.
 value_type::: Value type. By default it's integer type.
@@ -170,7 +165,6 @@ coerce::: Boolean flag. If it's set to true then out of the range values are aut
 
 *ListOptionType( value_type, unique, separators, description, group, default, is_tool_key, is_hidden )*::
 Allows to store list of values of the specified type.
-[horizontal]
 value_type::: Value type. By default it's string type. Also other option's types could be used.
 unique::: Boolean flag. If it's set to true then only unique values will be stored in the list. By default it's false.
 separators::: A string of separator symbols which could be used to automatically convert a string to list of values.
@@ -178,10 +172,23 @@ By default it's set to `', '`. To disable this feature set separators to None or
 
 *DictOptionType( key_type, value_type, separators, description, group, default, is_tool_key, is_hidden )*::
 Allows to store dictionary of values of the specified key and values types.
-[horizontal]
 key_type::: Type of keys of the dictionary. By default it's string type.
 value_type::: Value type. By default it's None, it means that dictionary can store values of different types.
 It's allowed to assign other option's types 
 separators::: A string of separator symbols which could be used to automatically convert a string to dictionary of values.
 By default it's set to `', '`. Key and value should be separated by symbol `=`. To disable this feature set separators to None or an empty string. 
+
+
+== Options
+The most important class `Options` is designed to store different option types and values.
+All tool's and node's options are stored in instances of this type. +
+`Options` allows to override only subset of options. Overriding allows to have hierarchies of options.
+When changes in top options affects all children options, but changes in a child options affect only this child options.
+
+
+Methods:
+~~~~~~~~
+
+`__init__( self, parent = None )`::
+Constructor of options
 
