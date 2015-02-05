@@ -1,3 +1,5 @@
+WARNING: Not finished yet
+
 == Overview
 Options are the most important feature of Aqualid.
 They provide great flexibility for tool's initialization and configuration.
@@ -68,7 +70,7 @@ Options have easy to use builtin methods to generate conditional values.
 At line 1 we create options container object, it holds all our options. +
 Then we create two options: boolean and enumeration
 
-At line 4 we use method `if()` to create a new CONDITION generator object. +
+At line 4 we use method `If()` to create a new CONDITION generator object. +
 Then we define a conditional value: `if build_variant == 'debug' then debug_symbols = True`  
 
 Default value of build_variant is 'debug' then we see (at line 5) that debug_symbols == True +
@@ -76,7 +78,7 @@ At line 6 we set build_variant to 'release' and we see (at line 7) that debug_sy
 At line 8 we set build_variant back to 'debug' and we see (at line 9) that debug_symbols == True +
 
 
-=== Conditional values provide very good flexibility and portability of build scripts:
+*Conditional values provide very good flexibility and portability of build scripts:*
 [source,python]
 .For example we have a RTTI boolean option:
 ----
@@ -110,12 +112,12 @@ lib2 = cpp.LinkSharedLibrary( source_files2, rtti = True )
 
 This build script will work fine with any C++ compiler. We don't have to deal with specific compiler flags in build scripts. 
 
-Option Types
--------------
+== Option Types
 
 [[OptionType]]
-Class `OptionType`
-^^^^^^^^^^^^^^^^^^
+=== OptionType
+
+Common type for all option types.
 [horizontal]
   `value_type`:: Type of option's value. May be any type: int, str, bool etc. or user's class. By default it's `str`.
   `default`:: Default option's value. If it's not specified used `value_type()`.
@@ -125,11 +127,10 @@ Class `OptionType`
   `is_tool_key`:: Boolean flag. If sets to True then value of this option will be checked with the current value of a tool.   
   `is_hidden`:: Boolean flag. If sets to True then this option will not be listed from CLI.
 
-Common type for all option types.
 
+=== StrOptionType
 
-Class `StrOptionType`
-^^^^^^^^^^^^^^^^^^^^^
+Option type for a string value.
 [horizontal]
 `description`::
 `group`::
@@ -139,37 +140,22 @@ Class `StrOptionType`
 `is_hidden`:: similar to <<OptionType>>
 `ignore_case`:: Boolean flag. If sets to True then strings in different cases are considered as equal. 
 
-Option type for a string value.
-
-
-Class `VersionOptionType`
-^^^^^^^^^^^^^^^^^^^^^^^^^
-[horizontal]
-`description`::
-`group`::
-`range_help`::
-`default`::
-`is_tool_key`::
-`is_hidden`:: similar to <<OptionType>>
+=== VersionOptionType
 
 Similar to the String type, but designed for a version string, like "1.4", "1.2.4b" etc.
 Values of this type are accurately compared for different versions.
+[horizontal]
+`description`::
+`group`::
+`range_help`::
+`default`::
+`is_tool_key`::
+`is_hidden`:: similar to <<OptionType>>
  
 
-Class `PathOptionType`
-^^^^^^^^^^^^^^^^^^^^^^
-[horizontal]
-`description`::
-`group`::
-`range_help`::
-`default`::
-`is_tool_key`::
-`is_hidden`:: similar to <<OptionType>>
+=== PathOptionType
 
 This option type should be used to store a file system path. This type can correctly handle case-insensitive filesystems.
-
-Class `AbsPathOptionType`
-^^^^^^^^^^^^^^^^^^^^^^^^^
 [horizontal]
 `description`::
 `group`::
@@ -178,10 +164,20 @@ Class `AbsPathOptionType`
 `is_tool_key`::
 `is_hidden`:: similar to <<OptionType>>
 
-Similar to the Path type, but designed to store an absolute file system path.
+=== AbsPathOptionType
 
-Class `BoolOptionType`
-^^^^^^^^^^^^^^^^^^^^^^
+Similar to the Path type, but designed to store an absolute file system path.
+[horizontal]
+`description`::
+`group`::
+`range_help`::
+`default`::
+`is_tool_key`::
+`is_hidden`:: similar to <<OptionType>>
+
+=== BoolOptionType
+
+Option type for a boolean value.
 [horizontal]
 `description`::
 `group`::
@@ -196,10 +192,9 @@ By default it's `('yes', 'true', 'on', 'enabled', 'y', '1', 't')`
 `false_values`:: A sequence of elements which should be considered as False.
 By default it's `('no', 'false', 'off', 'disabled', 'n', '0', 'f' )`
 
-Option type for a boolean value.
 
-Class `EnumOptionType`
-^^^^^^^^^^^^^^^^^^^^^^
+=== EnumOptionType
+
 Defines predefined values which can be stored.
 [horizontal]
 `description`::
@@ -215,8 +210,8 @@ For example: `['default', 'static', ('shared', 'dynamic') ]` means three possibl
 `strict`:: Boolean flag. If it's set to true (default) then only specified values could be assigned to the option.
 
 
-Class `RangeOptionType`
-^^^^^^^^^^^^^^^^^^^^^^^
+=== RangeOptionType
+
 Allows to assign any value from the specified range.
 [horizontal]
 `description`::
@@ -230,8 +225,8 @@ Allows to assign any value from the specified range.
 `value_type`:: Value type. By default it's integer type.
 `coerce`:: Boolean flag. If it's set to true then out of the range values are automatically adjusted to the nearest allowed value.     
 
-Class `ListOptionType`
-^^^^^^^^^^^^^^^^^^^^^^
+=== ListOptionType
+
 Allows to store list of values of the specified type.
 [horizontal]
 `description`::
@@ -245,8 +240,8 @@ Allows to store list of values of the specified type.
 `separators`:: A string of separator symbols which could be used to automatically convert a string to list of values.
 By default it's set to `', '`. To disable this feature set separators to None or an empty string. 
 
-Class `DictOptionType`
-^^^^^^^^^^^^^^^^^^^^^^
+=== DictOptionType
+
 Allows to store dictionary of values of the specified key and values types.
 [horizontal]
 `description`::
@@ -264,20 +259,290 @@ By default it's set to `', '`. Key and value should be separated by symbol `=`. 
 
 == Options
 `Options` is the most important class, it is designed to store different option types and values.
-All tool's and node's options are stored in instances of this type. +
-`Options` allows to override only subset of options. Overriding allows to have hierarchies of options.
+All options are stored inside objects of this type. +
+`Options` allows to override subset of options. Overriding allows to have hierarchies of options.
 When changes in top options affects all children options, but changes in a child options affect only this child options.
 
+To override options you can simply create an options object using another options object or call `override()` method.
+In this case the new options object will be child and original options object will be parent.
 
-Methods:
-~~~~~~~~
+Child options object can be joined back to its parent using method `join()`.
+Or completely forget about parent using method `unjoin()`, in this case all parent's options will be copied to the child.
 
-`__init__( self, parent = None )`
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-parent:: Parent options
+Also one options object can be merged to another options object.
+In this case the last options will have all options from the both objects.
 
-`__setattr__( self, name, value )`
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+A new option can be added to options object by setting an option type to new attribute.
+Also it can be used to add alias to an option.
+[source,python]
+----
+options = Options()
+options.debug = BoolOptionType()  # add a new option 'debug'
+options.dbg = options.debug       # add alias 'dbg' to the option. Both name may used to access the same option 
+----
 
-`__setitem__( self, name, value )`
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+An option can be accessed by getting an attribute, but in this case a proxy object is returned.
+[source,python]
+----
+if options.build_variant == 'release':
+  print("Release")
+else:
+  print("Debug")
+----
+
+
+=== Methods:
+
+==== Options( parent = None )
+
+Initializes new `Options` object. If `parent` options object is not None then a child options object will be created.
+[source,python]
+----
+options = Options()
+options2 = Options( options ) # `options2` overrides `options` 
+----
+
+==== override( **kw )
+
+Creates a new overridden options. Original object will be parent. Keywords can be used to set new values. 
+[source,python]
+----
+options = Options()
+options2 = options.override() # `options2` overrides `options`
+options3 = options2.override( rtti = False ) # `options3` overrides `options2` 
+----
+
+==== setGroup( group )
+
+Allows to set group name for all options. Group names are used for grouping different option by logical categories
+during listing from command line using option `-l` or `-L <TOOL NAME>`. 
+
+
+==== update( other )
+
+Updates options by values from another options or any dictionary.
+New options will be automatically added.
+[source,python]
+----
+options = Options()
+options.update( {'debug': True, 'warning_level': 5 } )
+----
+Type of option `debug` will be deduced as `BoolOptionType`.
+And type of option `warning_level` will be deduced as `OptionType( value_type = int )`.   
+
+
+==== merge( other )
+Merges `other` options object into the current options. It does a full copy of all options including conditions and values.
+The main difference from the `update` method is that `update` method can be used with any dictionaries, but `merge` can't be called for dictionaries. 
+[source,python]
+----
+options = Options()
+options.debug = True
+options.warning_level = 5
+
+options2 = Options()
+options.merge( options )
+----
+
+
+==== join()
+It is used to join all child options object (i.e. current object) into its parent options object.
+After that the object is fully detached from parent and has no options (i.e. empty)
+[source,python]
+----
+options = Options()
+child = options.override()
+
+child.debug = True
+child.warning_level = 5
+
+child.join() # now options object has 'debug' and 'warning_level' and 'child' is empty  
+----
+
+
+==== unjoin()
+It is used to unjoin the child options object (i.e. current object) from its parent options object.
+All parent's options are copied to the child object.
+After that the object is fully detached from parent and has all parent's options and its own options.
+[source,python]
+----
+options = Options()
+child = options.override()
+
+options.debug = True
+child.warning_level = 5
+
+child.unjoin() # now child object has 'debug' and 'warning_level' and 'options' object has only 'debug'.
+----
+
+
+==== clear()
+Unjoins all children of the options object and clears all options.
+[source,python]
+----
+options = Options()
+child = options.override()
+
+options.debug = True
+child.warning_level = 5
+
+options.clear() # now child object has 'debug' and 'warning_level' and 'options' object is empty.  
+----
+
+==== copy()
+Returns a full copy of options object.
+
+
+==== If()
+Returns a condition generator object.
+
+
+== ConditionGenerator
+Condition generator is used to create conditional values using user friendly syntax.
+Although it's possible to create a conditional value not using any condition generator,
+but condition generator provides easy to use interface.
+
+To generate a condition you need select an option and then a conditional method which will be used to compare
+the option's value with method's arguments. It's possible to chain several conditions.
+
+[source,python]
+----
+if_gcc = options.If().cc_name.eq('gcc')
+
+if_gcc.target_os.eq('windows').runtime_thread.eq('multi').ccflags += '-mthreads'
+
+if_gcc_wl = warning_level
+
+if_gcc_wl.eq(0).ccflags += '-w'
+if_gcc_wl.eq(3).ccflags += '-Wall'
+if_gcc_wl.eq(4).ccflags += ['-Wall', '-Wextra', '-Wfloat-equal', '-Wundef', '-Wshadow', '-Wredundant-decls']
+----
+Method `If()` returns a new ConditionGenerator object.
+Then we select option `cc_name` and method `eq` with argument `gcc` as result to following condition will be created:
+`if options.cc_name == 'gcc'`
+
+Then we chain this condition with other: `if options.target_os == 'windows'`
+And again: `if options.runtime_thread == 'multi'`
+Finally we generate a modification operation: `options.ccflags += '-mthreads'`.
+All these conditions and final operation will be added as a conditional value to option `ccflags`.
+
+Logically it equals to:
+[source,python]
+----
+if (options.cc_name == 'gcc') and (options.target_os == 'windows') and (options.runtime_thread == 'multi'):
+  options.ccflags += '-mthreads'
+----
+But the main difference is that this condition is checked every time when we get a value of option `ccflags`.
+
+Options has internal caching so technically the condition will be reevaluated only if any option is changed.
+And in the most cases it instantly returns a cached value.
+
+.Other option values can be used as arguments of conditional methods:
+[source,python]
+----
+options.debug = False
+options.If().foo.eq( options.bar ).debug = True
+----
+In this example option `debug` will be set to `True` only if option `foo` equals to option `bar`.
+They may have any values, but `debug` will be `True` only when they both are equal.
+
+.Also for dictionary options it's possible to set/get values by key: 
+[source,python]
+----
+options.defines = DictOptionType( key_type = str, value_type = str )
+
+options.If().defines['DEBUG'].eq('TRUE').defines['OPTS'] += options.defines['DEBUG_FLAGS']
+----
+Adds value of options.defines['DEBUG_FLAGS'] to options.defines['OPTS'] if options.defines['DEBUG'] == "TRUE" 
+
+
+=== Methods:
+
+==== eq( other )
+Generates a condition which checks that the current option's value is equal to `other`. 
+
+==== ne( other )
+Generates a condition which checks that the current option's value is not equal to `other`.
+
+==== gt( other )
+Generates a condition which checks that the current option's value is greater than `other`.
+
+==== ge( other )
+Generates a condition which checks that the current option's value is greater or equal to `other`.
+
+==== lt( other )
+Generates a condition which checks that the current option's value is less than `other`.
+
+==== le( other )
+Generates a condition which checks that the current option's value is less or equal to `other`.
+  
+==== has( value )
+Generates a condition which checks that the current option's list of values has `value`.
+
+==== hasAny( values )
+Generates a condition which checks that the current option's list of values has any of `values`.
+
+==== hasAll( values )
+Generates a condition which checks that the current option's list of values has all of `values`.
+
+==== oneOf( values )
+Generates a condition which checks that the current option's value is one of `values`.
+
+==== notIn(values )
+Generates a condition which checks that the current option's value is not in `values`.
+
+==== isTrue()
+Generates a condition which checks that the current option's value is True, i.e bool(value) == True.
+
+==== isFalse()
+Generates a condition which checks that the current option's value is False, i.e bool(value) == False.
+
+
+== OptionValueProxy
+
+def   isSet( self ):
+def   isSetNotTo( self, value ):
+def   get( self, context = None ):
+def   __iadd__( self, other ):
+def   __add__( self, other ):
+def   __radd__( self, other ):
+
+def   __sub__( self, other ):
+def   __rsub__( self, other ):
+def   __isub__( self, other ):
+def   set( self, value ):
+def   __setitem__( self, key, value ):
+
+
+== Option's values
+
+class   ConditionalValue (object)
+class   Condition(object):
+class   InplaceOperation( object ):
+class   Operation( object ):
+class   SimpleOperation( Operation ):
+
+== Set option's values helpers
+
+def   SetValue( value ):
+  return SimpleInplaceOperation( _setOperator, value )
+
+def   SetKey( key, value ):
+  return SimpleInplaceOperation( operator.setitem, key, value )
+
+
+def   iAddValue( value ):
+  return SimpleInplaceOperation( operator.iadd, value )
+
+def   iAddKey( key, value ):
+  return SimpleInplaceOperation( _iAddKeyOperator, key, value )
+
+def   iSubKey( key, value ):
+  return SimpleInplaceOperation( _iSubKeyOperator, key, value )
+
+def   iSubValue( value ):
+  return SimpleInplaceOperation( operator.isub, value )
+
+def   iUpdateValue( value ):
+  return SimpleInplaceOperation( _updateOperator, value )
+
