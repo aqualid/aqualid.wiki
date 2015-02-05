@@ -1,4 +1,4 @@
-WARNING: Not finished yet
+WARNING: Draft version. Not finished yet.
 
 == Overview
 Options are the most important feature of Aqualid.
