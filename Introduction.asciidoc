@@ -31,14 +31,14 @@ Aqualid tries to use efficient algorithms to track dependencies between targets.
 Also Aqualid tries to use minimal memory needed to build the remaining targets.
 To achieve this it frees memory of already built targets.
     
-Flexible::
+Flexibility::
 Aqualid allows to use any set of tools using customized flags in portable ways.
 For example it's easy to change compiler or specific version of compiler from command line or build scripts.
 No project reconfiguration required.
 Any part of project can be built by certain compiler or certain version of compiler or with custom flags.
 While other part of project can be built by another compiler version.
     
-Simple::
+Simplicity::
 Aqualid build scripts are Python scripts.
 Structure of build scripts is very similar to SCons build scripts, but they are not compatible.
 Declaration of building targets is like a function call. Result of this function can be passed to other functions.
