@@ -7,7 +7,7 @@ Aqualid versions: 0.5.3 and 0.6.1
 ###Test system:  
   **CPU**: Intel(R) Core(R) CPU  i3-2310M  @ 2.1GHz  
   **Hard drive**: SSD SanDisk SDSSDHP064G  
-  **Memory**:  4 GG  
+  **Memory**:  4 GB  
   **OS**: Linux 3.19 (ArchLinux)  
   **GCC** version: 4.9.2
 
